@@ -34,7 +34,7 @@ func (r *fakeRepository) List(_ context.Context) ([]order.Order, error) {
 	return r.values, nil
 }
 
-func (r *fakeRepository) Update(_ context.Context, value order.Order) (order.Order, error) {
+func (r *fakeRepository) Update(_ context.Context, value order.Order, _ order.Status) (order.Order, error) {
 	for i, existing := range r.values {
 		if existing.ID == value.ID {
 			r.values[i] = value

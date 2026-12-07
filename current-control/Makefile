@@ -1,4 +1,4 @@
-.PHONY: run build test cover fmt vet check swagger
+.PHONY: run build test cover fmt vet check migrate-up migrate-down
 
 run:
 	go run ./cmd/api
@@ -10,7 +10,8 @@ test:
 	go test ./...
 
 cover:
-	go test ./internal/service/... -cover
+	go test ./... -coverprofile=coverage.out
+	go tool cover -func=coverage.out
 
 fmt:
 	gofmt -w .
@@ -19,6 +20,10 @@ vet:
 	go vet ./...
 
 check: fmt vet test build
+	go test -race ./...
 
-swagger:
-	go run github.com/swaggo/swag/cmd/swag@v1.16.4 init -g main.go -d cmd/api,internal/handler,internal/order -o docs --parseInternal --outputTypes json
+migrate-up:
+	psql "$$DATABASE_URL" -v ON_ERROR_STOP=1 -f internal/repository/001_init.up.sql
+
+migrate-down:
+	psql "$$DATABASE_URL" -v ON_ERROR_STOP=1 -f internal/repository/001_init.down.sql

@@ -47,23 +47,10 @@ func NewRouter(service OrderService, logger *slog.Logger) http.Handler {
 	return router
 }
 
-// @Summary Проверка сервиса
-// @Produce json
-// @Success 200 {object} healthResponse
-// @Failure 500 {object} errorResponse
-// @Router /health [get]
 func (h *Handler) health(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, healthResponse{Status: "ok"})
 }
 
-// @Summary Создать заказ
-// @Accept json
-// @Produce json
-// @Param input body order.CreateOrderInput true "Заказ"
-// @Success 201 {object} order.Order
-// @Failure 400 {object} errorResponse
-// @Failure 500 {object} errorResponse
-// @Router /api/v1/orders [post]
 func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	var input order.CreateOrderInput
 	if !readJSON(w, r, &input) {
@@ -79,11 +66,6 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, value)
 }
 
-// @Summary Список заказов
-// @Produce json
-// @Success 200 {array} order.Order
-// @Failure 500 {object} errorResponse
-// @Router /api/v1/orders [get]
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	values, err := h.service.List(r.Context())
 	if err != nil {
@@ -94,14 +76,6 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, values)
 }
 
-// @Summary Получить заказ
-// @Produce json
-// @Param id path int true "ID заказа"
-// @Success 200 {object} order.Order
-// @Failure 400 {object} errorResponse
-// @Failure 404 {object} errorResponse
-// @Failure 500 {object} errorResponse
-// @Router /api/v1/orders/{id} [get]
 func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 	id, ok := readID(w, r)
 	if !ok {
@@ -117,17 +91,6 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, value)
 }
 
-// @Summary Изменить статус
-// @Accept json
-// @Produce json
-// @Param id path int true "ID заказа"
-// @Param input body order.UpdateStatusInput true "Статус"
-// @Success 200 {object} order.Order
-// @Failure 400 {object} errorResponse
-// @Failure 404 {object} errorResponse
-// @Failure 409 {object} errorResponse
-// @Failure 500 {object} errorResponse
-// @Router /api/v1/orders/{id}/status [patch]
 func (h *Handler) updateStatus(w http.ResponseWriter, r *http.Request) {
 	id, ok := readID(w, r)
 	if !ok {
@@ -148,14 +111,6 @@ func (h *Handler) updateStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, value)
 }
 
-// @Summary История статусов
-// @Produce json
-// @Param id path int true "ID заказа"
-// @Success 200 {array} order.StatusChange
-// @Failure 400 {object} errorResponse
-// @Failure 404 {object} errorResponse
-// @Failure 500 {object} errorResponse
-// @Router /api/v1/orders/{id}/history [get]
 func (h *Handler) history(w http.ResponseWriter, r *http.Request) {
 	id, ok := readID(w, r)
 	if !ok {

@@ -5,7 +5,6 @@ import (
 	"math"
 	"sort"
 	"strings"
-	"sync"
 	"time"
 
 	"example.com/order-service/internal/order"
@@ -13,7 +12,6 @@ import (
 
 type OrderService struct {
 	repository order.Repository
-	mu         sync.Mutex
 }
 
 func NewOrderService(repository order.Repository) *OrderService {
@@ -69,9 +67,6 @@ func (s *OrderService) UpdateStatus(ctx context.Context, id int64, status order.
 		return order.Order{}, order.ErrInvalidStatus
 	}
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
 	value, err := s.repository.GetByID(ctx, id)
 	if err != nil {
 		return order.Order{}, err
@@ -90,13 +85,14 @@ func (s *OrderService) UpdateStatus(ctx context.Context, id int64, status order.
 		return order.Order{}, order.ErrInvalidStatusTransition
 	}
 
+	previous := value.Status
 	value.Status = status
 	value.History = append(value.History, order.StatusChange{
 		Status:    status,
 		ChangedAt: time.Now().UTC(),
 	})
 
-	return s.repository.Update(ctx, value)
+	return s.repository.Update(ctx, value, previous)
 }
 
 func (s *OrderService) History(ctx context.Context, id int64) ([]order.StatusChange, error) {
